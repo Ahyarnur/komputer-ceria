@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+tsconfig.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logo asli berukuran besar (hanya mascot.png yang dipakai aplikasi)
+src/logo/JKB.png
+src/logo/JKB 2.png
+
+# Screenshot uji lokal & mockup awal
+shots/
+mockup/

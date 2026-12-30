@@ -1,0 +1,355 @@
+/* Hallmark · shape: App screens (mission map) · genre: playful · theme: Arcade (deal 3/3, seed web-belajar-komputer-interaktif-58d1·4e2d0e69·2026-12-28·r0) · job: complete missions · draw: none (app scope)
+ * hero: Peta Misi, five missions as arcade cabinets · nav: top bar, wordmark + turn chip + team badge · footer: teacher bar · imagery: game assets as inline SVG, no photographs · signature: the mission map with star total counting up
+ * arcade: ember/grille
+ * axes: dark/pixel/chromatic-ember · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: R_, game art is inline SVG (the product itself, not page decoration) */
+/* waive: 23 ember band as mission banner, explicit Arcade band (posture full-palette) · waive: F4 toggle state uses acid, not a second primary button */
+
+@import "tailwindcss";
+
+@theme {
+  --color-paper: oklch(14% 0.04 312);
+  --color-paper-2: oklch(18.5% 0.042 312);
+  --color-paper-3: oklch(23% 0.045 312);
+  --color-ink: oklch(95% 0.014 315);
+  --color-ink-2: oklch(87% 0.018 315);
+  --color-muted: oklch(71% 0.024 315);
+  --color-rule: oklch(34% 0.05 312);
+  --color-accent: oklch(66% 0.215 40);
+  --color-accent-2: oklch(88% 0.195 115);
+  --color-accent-ink: oklch(14% 0.04 312);
+  --color-focus: oklch(88% 0.195 115);
+  --color-crt-r: oklch(63% 0.24 25);
+  --color-crt-g: oklch(80% 0.25 140);
+  --color-crt-b: oklch(60% 0.24 265);
+  --color-crt-c: oklch(78% 0.14 200);
+  --color-shade: oklch(8% 0.02 315);
+  --color-success: oklch(76% 0.13 150);
+  --color-error: oklch(72% 0.15 27);
+  --color-card-orange: oklch(56% 0.2 40);
+  --color-card-green: oklch(50% 0.15 140);
+  --color-card-blue: oklch(48% 0.2 265);
+  --color-card-purple: oklch(48% 0.22 300);
+
+  --font-display: "Bungee", "Impact", sans-serif;
+  --font-body: "Chivo", ui-sans-serif, system-ui, sans-serif;
+  --font-pixel: "Silkscreen", monospace;
+
+  --shadow-card: 6px 6px 0 var(--color-accent-2);
+  --shadow-rule: 6px 6px 0 var(--color-rule);
+
+  --ease-pop: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --container: 1440px;
+  --gutter: 32px;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--color-accent);
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.02;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* ---- CRT screen texture (Arcade dial grille) ---- */
+.crt {
+  position: relative;
+  isolation: isolate;
+}
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-crt-r) 5%, transparent) 0 1px,
+      color-mix(in oklab, var(--color-crt-g) 5%, transparent) 1px 2px,
+      color-mix(in oklab, var(--color-crt-b) 5%, transparent) 2px 3px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      color-mix(in oklab, var(--color-shade) 16%, transparent) 2px 3px
+    );
+}
+
+/* ---- pixel title with RGB split ---- */
+.pixel-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.02;
+  text-shadow:
+    -1.5px 0 0 var(--color-crt-r),
+    1.5px 0 0 var(--color-crt-c);
+}
+
+@layer components {
+/* ---- press-physics button ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  padding: 12px 24px;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.2;
+  box-shadow: var(--shadow-card);
+  transition:
+    translate 120ms var(--ease-pop),
+    box-shadow 120ms var(--ease-pop),
+    background-color 120ms linear;
+  user-select: none;
+}
+.btn:hover:not(:disabled) {
+  translate: -2px -2px;
+  box-shadow: 8px 8px 0 var(--color-accent-2);
+}
+.btn:active:not(:disabled) {
+  translate: 3px 3px;
+  box-shadow: 2px 2px 0 var(--color-accent-2);
+}
+.btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--color-ink);
+  box-shadow: var(--shadow-rule);
+}
+.btn-secondary:hover:not(:disabled) {
+  box-shadow: 8px 8px 0 var(--color-rule);
+}
+.btn-secondary:active:not(:disabled) {
+  box-shadow: 2px 2px 0 var(--color-rule);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  box-shadow: 3px 3px 0 var(--color-rule);
+}
+.btn-sm:hover:not(:disabled) {
+  box-shadow: 4px 4px 0 var(--color-rule);
+}
+.btn-sm:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--color-rule);
+}
+
+.well {
+  background: var(--color-paper-2);
+  border: 2px solid var(--color-rule);
+  border-radius: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: var(--color-paper-3);
+  border: 2px solid var(--color-rule);
+  font-weight: 700;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+/* ---- mission tile on the map ---- */
+.mission-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  text-align: left;
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border: 2px solid var(--color-rule);
+  border-radius: 4px;
+  transition:
+    translate 140ms var(--ease-pop),
+    border-color 140ms linear,
+    box-shadow 140ms var(--ease-pop);
+}
+.mission-tile:hover {
+  translate: 0 -6px;
+  border-color: var(--color-ink);
+  box-shadow: 6px 6px 0 var(--color-rule);
+}
+.mission-tile--done {
+  border-color: var(--color-accent-2);
+}
+.mission-tile--done:hover {
+  box-shadow: 6px 6px 0 var(--color-accent-2);
+}
+
+/* ---- on-screen keyboard ---- */
+.key {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 52px;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--color-paper-3);
+  border: 2px solid var(--color-rule);
+  color: var(--color-ink-2);
+  transition:
+    translate 100ms var(--ease-pop),
+    background-color 80ms linear;
+}
+.key--wide {
+  width: auto;
+  padding-inline: 22px;
+}
+}
+
+/* ---- greeting card (screen preview) ---- */
+.greeting-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  aspect-ratio: 148 / 105;
+  padding: clamp(16px, 4%, 32px);
+  background: #fffdf7;
+  color: #231629;
+  border: 4px solid #231629;
+  overflow: hidden;
+}
+.greeting-card__stripes {
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 2px dashed #23162940;
+}
+.greeting-card__msg {
+  position: relative;
+  font-size: clamp(1.1rem, 2.4vw, 2rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.greeting-card__from {
+  position: relative;
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  font-weight: 700;
+}
+
+/* ---- print sheet: only the card is printed ---- */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .app-root {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+    color: #231629;
+  }
+  .print-sheet .cut-line {
+    width: 180mm;
+    margin: 0 auto 4mm;
+    font-family: var(--font-body);
+    font-size: 10pt;
+    color: #444;
+  }
+  .print-sheet .greeting-card {
+    width: 180mm;
+    height: 120mm;
+    aspect-ratio: auto;
+    margin: 0 auto;
+    border-width: 4px;
+    padding: 12mm;
+    break-inside: avoid;
+  }
+  .print-sheet .greeting-card__msg {
+    font-size: 30pt;
+  }
+  .print-sheet .greeting-card__from {
+    font-size: 13pt;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+@media (hover: none) {
+  .mission-tile:hover,
+  .btn:hover:not(:disabled) {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
