@@ -17,7 +17,7 @@ export function TopBar({ onOpenTeacher }: { onOpenTeacher: () => void }) {
       <span className="chip" title="Anak yang sedang memegang mouse atau keyboard">
         Giliran: <strong className="text-accent-2">{active}</strong>
       </span>
-      <span className="font-pixel text-sm font-bold text-accent-2 md:text-base">
+      <span className="font-body text-sm font-black text-accent-2 md:text-base">
         ★ {totalStars}/15
       </span>
       <span className="bg-accent px-2 py-0.5 font-pixel text-xs font-bold text-accent-ink md:text-sm">

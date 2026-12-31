@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { MISSIONS } from '../data'
 import { useGame } from '../state'
 import { Confetti } from './Confetti'
+import { Mascot } from './Mascot'
 
 export function CelebrateOverlay() {
   const { celebrate, clearCelebrate, go } = useGame()
@@ -23,6 +24,9 @@ export function CelebrateOverlay() {
           transition={{ type: 'spring', stiffness: 260, damping: 20 }}
           className="well w-full max-w-lg border-ink p-6 text-center"
         >
+          <div className="mb-2 flex justify-center">
+            <Mascot size={110} variant="cheer" />
+          </div>
           <p className="font-pixel text-sm font-bold text-accent-2">MISI SELESAI</p>
           <h2 className="pixel-title mt-2 text-3xl md:text-4xl">{m.title}</h2>
           <p className="mt-3 font-pixel text-3xl font-bold text-accent">

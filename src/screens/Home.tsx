@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { MISSION_ORDER, MISSIONS } from '../data'
 import { useGame } from '../state'
 import { MissionIcon } from '../components/Icons'
+import { Mascot } from '../components/Mascot'
 
 export function Home() {
   const { state, go, allDone, totalStars } = useGame()
@@ -9,13 +10,16 @@ export function Home() {
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pb-10 pt-6 md:px-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="pixel-title text-3xl md:text-5xl">Pilih misi!</h1>
-          <p className="mt-2 text-muted">
-            Selesaikan semua misi untuk memenuhi peta bintang tim kalian.
-          </p>
+        <div className="flex items-center gap-4">
+          <Mascot size={92} variant="wave" className="hidden sm:block" />
+          <div>
+            <h1 className="pixel-title text-3xl md:text-5xl">Pilih misi!</h1>
+            <p className="mt-2 text-muted">
+              Selesaikan semua misi untuk memenuhi peta bintang tim kalian.
+            </p>
+          </div>
         </div>
-        <p className="font-pixel text-2xl font-bold text-accent-2 md:text-3xl">
+        <p className="font-body text-2xl font-black text-accent-2 md:text-3xl">
           ★ {totalStars}/15
         </p>
       </div>
@@ -34,7 +38,7 @@ export function Home() {
               onClick={() => go(id)}
               className={`mission-tile ${st.done ? 'mission-tile--done' : ''}`}
             >
-              <span className="font-pixel text-xl font-bold text-accent">
+              <span className="font-body text-2xl font-black text-accent">
                 {String(i + 1).padStart(2, '0')}
               </span>
               <span className="text-ink-2">

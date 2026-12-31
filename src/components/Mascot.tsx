@@ -1,69 +1,132 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
 import mascotUrl from '../logo/mascot.png'
 
 type Props = {
   /** Lebar/tinggi dalam px (default 220). */
   size?: number
   className?: string
+  /** Variasi animasi: "float" (default), "cheer" (untuk selebrasi), "wave" (sambutan). */
+  variant?: 'float' | 'cheer' | 'wave'
 }
 
 /**
- * Maskot JKB dengan animasi "hidup": melayang naik-turun, goyang ringan,
- * dan squash-and-stretch, plus bayangan di bawah yang ikut bernapas.
- * Mematikan semua gerak bila pengguna memilih reduced motion.
+ * Maskot JKB dengan animasi GSAP: melayang naik-turun, goyang ringan,
+ * dan squash-and-stretch, plus bayangan yang ikut bernapas.
+ * Menghormati prefers-reduced-motion (semua gerak dimatikan).
  */
-export function Mascot({ size = 220, className = '' }: Props) {
-  const reduce = useReducedMotion()
+export function Mascot({ size = 220, className = '', variant = 'float' }: Props) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
+  const shadowRef = useRef<HTMLDivElement>(null)
 
-  const float = reduce
-    ? {}
-    : {
-        y: [0, -size * 0.07, 0],
-        rotate: [0, 2.4, -2, 0],
-        scaleX: [1, 1.03, 0.985, 1],
-        scaleY: [1, 0.975, 1.02, 1],
+  useEffect(() => {
+    const wrap = wrapRef.current
+    const img = imgRef.current
+    const shadow = shadowRef.current
+    if (!wrap || !img || !shadow) return
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+
+    const ctx = gsap.context(() => {
+      // Masuk: pop-in dengan overshoot
+      gsap.fromTo(
+        img,
+        { scale: 0.5, opacity: 0, y: size * 0.15 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.7, ease: 'back.out(1.6)' },
+      )
+
+      if (variant === 'float') {
+        // Melayang naik-turun + goyang lembut + squash-stretch
+        gsap.to(img, {
+          y: -size * 0.07,
+          duration: 1.7,
+          yoyo: true,
+          repeat: -1,
+          ease: 'sine.inOut',
+        })
+        gsap.to(img, {
+          rotate: 2.5,
+          duration: 2.1,
+          yoyo: true,
+          repeat: -1,
+          ease: 'sine.inOut',
+        })
+        gsap.to(shadow, {
+          scaleX: 0.8,
+          opacity: 0.35,
+          duration: 1.7,
+          yoyo: true,
+          repeat: -1,
+          ease: 'sine.inOut',
+        })
+      } else if (variant === 'cheer') {
+        // Lompat gembira + lengan (tubuh) membesar-mengecil
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4 })
+        tl.to(img, { y: -size * 0.18, duration: 0.35, ease: 'power2.out' })
+          .to(img, { y: 0, duration: 0.35, ease: 'bounce.out' })
+          .to(img, { rotate: -6, duration: 0.18, ease: 'sine.inOut' })
+          .to(img, { rotate: 6, duration: 0.18, ease: 'sine.inOut' })
+          .to(img, { rotate: 0, duration: 0.18, ease: 'sine.inOut' })
+        gsap.to(shadow, {
+          scaleX: 0.7,
+          duration: 0.35,
+          yoyo: true,
+          repeat: -1,
+          ease: 'sine.inOut',
+        })
+      } else if (variant === 'wave') {
+        // Melambai: goyang lebih besar dari sisi ke sisi
+        gsap.to(img, {
+          keyframes: [
+            { rotate: -8, duration: 0.5 },
+            { rotate: 8, duration: 0.5 },
+            { rotate: 0, duration: 0.5 },
+          ],
+          repeat: -1,
+          repeatDelay: 1.2,
+          ease: 'sine.inOut',
+        })
+        gsap.to(img, {
+          y: -size * 0.05,
+          duration: 1.4,
+          yoyo: true,
+          repeat: -1,
+          ease: 'sine.inOut',
+        })
       }
+    }, wrap)
 
-  const shadow = reduce
-    ? {}
-    : { scale: [1, 0.82, 1] }
+    return () => ctx.revert()
+  }, [size, variant])
 
   return (
     <div
+      ref={wrapRef}
       className={`relative ${className}`}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      {/* Bayangan di lantai, menyusut saat maskot naik */}
-      <motion.div
+      {/* Bayangan di lantai */}
+      <div
+        ref={shadowRef}
         className="absolute left-1/2 rounded-[50%] bg-shade/50 blur-[2px]"
         style={{
           bottom: -size * 0.02,
           width: size * 0.5,
           height: size * 0.07,
-          x: '-50%',
+          transform: 'translateX(-50%)',
         }}
-        animate={shadow}
-        transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
       />
-
       {/* Tubuh maskot */}
-      <motion.img
+      <img
+        ref={imgRef}
         src={mascotUrl}
         alt=""
         draggable={false}
         className="relative select-none"
         style={{ width: size, height: size, transformOrigin: '50% 90%' }}
-        initial={{ scale: 0.6, opacity: 0, y: size * 0.2 }}
-        animate={{ scale: 1, opacity: 1, y: float.y, rotate: float.rotate, scaleX: float.scaleX, scaleY: float.scaleY }}
-        transition={{
-          scale: { type: 'spring', stiffness: 220, damping: 18 },
-          opacity: { duration: 0.5 },
-          y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
-          rotate: { duration: 4.2, repeat: Infinity, ease: 'easeInOut' },
-          scaleX: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
-          scaleY: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
-        }}
       />
     </div>
   )

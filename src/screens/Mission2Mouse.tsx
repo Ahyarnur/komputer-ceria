@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import {
-  AnimatePresence,
-  motion,
-  type PanInfo,
-} from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
+import gsap from 'gsap'
 import { MissionShell } from '../components/MissionShell'
 import { useGame } from '../state'
 import { sfx } from '../sfx'
@@ -24,11 +21,16 @@ const BALLOONS = Array.from({ length: BALLOON_COUNT }, (_, i) => ({
   color: BALLOON_COLORS[i % BALLOON_COLORS.length],
 }))
 
+// Lebih banyak buah untuk latihan drag: 4 -> 8.
 const FRUITS = [
   { id: 0, left: 8, top: 16, color: 'var(--color-crt-r)' },
   { id: 1, left: 26, top: 44, color: 'var(--color-accent)' },
   { id: 2, left: 44, top: 12, color: 'var(--color-accent-2)' },
   { id: 3, left: 14, top: 66, color: 'var(--color-crt-b)' },
+  { id: 4, left: 60, top: 30, color: 'var(--color-crt-c)' },
+  { id: 5, left: 70, top: 60, color: 'var(--color-crt-r)' },
+  { id: 6, left: 34, top: 78, color: 'var(--color-accent-2)' },
+  { id: 7, left: 52, top: 52, color: 'var(--color-accent)' },
 ]
 
 function Balloon({ color }: { color: string }) {
@@ -60,6 +62,7 @@ export function Mission2Mouse() {
   const fieldRef = useRef<HTMLDivElement>(null)
   const basketRef = useRef<HTMLDivElement>(null)
   const fruitRefs = useRef<(HTMLDivElement | null)[]>([])
+  const balloonRefs = useRef<Record<number, HTMLButtonElement | null>>({})
 
   useEffect(() => {
     if (phase === 'pop' && popped.length === BALLOON_COUNT) {
@@ -75,13 +78,35 @@ export function Mission2Mouse() {
     }
   }, [phase, placed.length, completeMission])
 
+  // GSAP: setiap balon bergerak bebas (atas-bawah-kiri-kanan) supaya
+  // anak perlu melacak dan mengarahkan penunjuk dengan lebih teliti.
+  useEffect(() => {
+    if (phase !== 'pop') return
+    const ctx = gsap.context(() => {
+      BALLOONS.forEach((b) => {
+        const el = balloonRefs.current[b.id]
+        if (!el) return
+        gsap.to(el, {
+          x: () => `random(-70, 70)`,
+          y: () => `random(-50, 50)`,
+          duration: () => gsap.utils.random(2.2, 4),
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+          repeatRefresh: true,
+        })
+      })
+    }, fieldRef)
+    return () => ctx.revert()
+  }, [phase])
+
   const popBalloon = (id: number) => {
     if (popped.includes(id)) return
     setPopped((prev) => [...prev, id])
     sfx.pop()
   }
 
-  const onDragEnd = (id: number, _info: PanInfo) => {
+  const onDragEnd = (id: number) => {
     const fruit = fruitRefs.current[id]
     const basket = basketRef.current
     if (!fruit || !basket) return
@@ -123,8 +148,8 @@ export function Mission2Mouse() {
             className="font-body text-xl font-black md:text-2xl"
           >
             {phase === 'pop'
-              ? 'Klik setiap balon sampai meletus!'
-              : 'Geser buah ke dalam keranjang'}
+              ? 'Klik setiap balon yang bergerak!'
+              : 'Geser semua buah ke dalam keranjang'}
           </motion.h2>
         </AnimatePresence>
       </div>
@@ -141,28 +166,18 @@ export function Mission2Mouse() {
               return (
                 <motion.button
                   key={b.id}
+                  ref={(el) => {
+                    balloonRefs.current[b.id] = el
+                  }}
                   type="button"
                   aria-label="Balon"
                   onClick={() => popBalloon(b.id)}
                   className="absolute cursor-pointer"
                   style={{ left: `${b.left}%`, top: `${b.top}%` }}
                   initial={{ scale: 0.6, opacity: 0 }}
-                  animate={{
-                    scale: 1,
-                    opacity: 1,
-                    y: [0, -5, 0],
-                  }}
+                  animate={{ scale: 1, opacity: 1 }}
                   exit={{ scale: 1.6, opacity: 0 }}
-                  transition={{
-                    scale: { duration: 0.25, ease: [0.16, 1, 0.3, 1] },
-                    opacity: { duration: 0.12 },
-                    y: {
-                      duration: 2.2 + (b.id % 4) * 0.3,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    },
-                  }}
-                  whileHover={{ scale: 1.08 }}
+                  transition={{ duration: 0.25 }}
                   whileTap={{ scale: 0.9 }}
                 >
                   <Balloon color={b.color} />
@@ -194,7 +209,7 @@ export function Mission2Mouse() {
                   dragElastic={0.1}
                   whileDrag={{ scale: 1.12, zIndex: 20 }}
                   whileHover={{ scale: 1.05 }}
-                  onDragEnd={(_e, info) => onDragEnd(fruit.id, info)}
+                  onDragEnd={() => onDragEnd(fruit.id)}
                   aria-label="Buah"
                 >
                   <Fruit color={fruit.color} size={78} />
@@ -245,7 +260,7 @@ export function Mission2Mouse() {
 
         <p className="pointer-events-none absolute bottom-3 left-4 max-w-md text-sm font-bold text-muted">
           {phase === 'pop'
-            ? 'Arahkan penunjuk ke balon, lalu klik satu kali.'
+            ? 'Balonnya bergerak! Arahkan penunjuk ke balon, lalu klik satu kali.'
             : 'Tahan klik pada buah, geser tanpa melepas, lepas di atas keranjang.'}
         </p>
       </div>

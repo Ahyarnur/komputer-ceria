@@ -89,13 +89,13 @@ export function TeamPicker() {
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pb-12 pt-10 md:px-8">
-      <div className="mb-6 flex items-center justify-center gap-4">
-        <Mascot size={130} />
+      <div className="mb-6 flex flex-col items-center gap-3 md:flex-row md:justify-center md:gap-5">
+        <Mascot size={110} />
         <div className="text-center">
-          <p className="mb-1 font-pixel text-sm text-accent-2">Media belajar komputer</p>
-          <h1 className="pixel-title text-4xl md:text-5xl">Komputer Ceria</h1>
+          <p className="mb-1 font-pixel text-xs text-accent-2 md:text-sm">Media belajar komputer</p>
+          <h1 className="pixel-title text-3xl md:text-5xl">Komputer Ceria</h1>
         </div>
-        <div className="w-[130px]" aria-hidden="true" />
+        <div className="hidden w-[110px] md:block" aria-hidden="true" />
       </div>
 
       <p className="mx-auto mb-8 max-w-xl text-center text-lg text-muted">
@@ -134,7 +134,7 @@ export function TeamPicker() {
           )
         })}
       </div>
-      <div className="mb-8 flex items-center gap-3">
+      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <input
           value={newTeam}
           onChange={(e) => setNewTeam(e.target.value)}
@@ -142,20 +142,22 @@ export function TeamPicker() {
           maxLength={24}
           placeholder="Nama tim baru (opsional)"
           aria-label="Nama tim baru"
-          className="well h-12 w-full max-w-xs px-3 font-bold text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
+          className="well h-12 w-full px-3 font-bold text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none sm:max-w-[180px]"
         />
-        <button
-          type="button"
-          aria-label="Tambah tim"
-          onClick={addTeam}
-          disabled={!teamInputHasValue}
-          className="btn btn-secondary h-12 w-12 shrink-0 text-2xl"
-        >
-          +
-        </button>
-        <span className="text-sm font-bold text-muted">
-          Tulis nama baru, lalu tekan tombol +
-        </span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-label="Tambah tim"
+            onClick={addTeam}
+            disabled={!teamInputHasValue}
+            className="btn btn-secondary h-12 w-12 shrink-0 text-2xl"
+          >
+            +
+          </button>
+          <span className="text-sm font-bold text-muted">
+            Tulis nama baru, lalu tekan tombol +
+          </span>
+        </div>
       </div>
 
       <h2 className="mb-1 font-body text-xl font-black">
@@ -190,7 +192,7 @@ export function TeamPicker() {
           </div>
         ))}
       </div>
-      <div className="mb-8 flex items-center gap-3">
+      <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <input
           value={newPlayer}
           onChange={(e) => setNewPlayer(e.target.value)}
@@ -198,20 +200,22 @@ export function TeamPicker() {
           maxLength={16}
           placeholder="Nama anak baru (opsional)"
           aria-label="Nama anak baru"
-          className="well h-12 w-full max-w-xs px-3 font-bold text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none"
+          className="well h-12 w-full px-3 font-bold text-ink placeholder:text-muted/60 focus:border-ink focus:outline-none sm:max-w-[180px]"
         />
-        <button
-          type="button"
-          aria-label="Tambah anak"
-          onClick={addPlayer}
-          disabled={!playerInputHasValue}
-          className="btn btn-secondary h-12 w-12 shrink-0 text-2xl"
-        >
-          +
-        </button>
-        <span className="text-sm font-bold text-muted">
-          Tulis nama baru, lalu tekan tombol +
-        </span>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-label="Tambah anak"
+            onClick={addPlayer}
+            disabled={!playerInputHasValue}
+            className="btn btn-secondary h-12 w-12 shrink-0 text-2xl"
+          >
+            +
+          </button>
+          <span className="text-sm font-bold text-muted">
+            Tulis nama baru, lalu tekan tombol +
+          </span>
+        </div>
       </div>
 
       <div className="flex flex-col items-center gap-3">

@@ -11,8 +11,18 @@ const PATHS: Record<PartName, React.ReactNode> = {
   ),
   keyboard: (
     <>
-      <rect x="4" y="12" width="40" height="24" rx="3" />
-      <path d="M8 18h32M8 24h32M8 30h20M16 12v-4h16v4" />
+      <rect x="3" y="11" width="42" height="26" rx="5" />
+      <g fill="currentColor" stroke="none">
+        <rect x="8" y="16" width="6" height="6" rx="1.5" />
+        <rect x="16" y="16" width="6" height="6" rx="1.5" />
+        <rect x="24" y="16" width="6" height="6" rx="1.5" />
+        <rect x="32" y="16" width="6" height="6" rx="1.5" />
+        <rect x="8" y="24" width="6" height="6" rx="1.5" />
+        <rect x="16" y="24" width="6" height="6" rx="1.5" />
+        <rect x="24" y="24" width="6" height="6" rx="1.5" />
+        <rect x="32" y="24" width="6" height="6" rx="1.5" />
+        <rect x="10" y="33" width="28" height="2.6" rx="1.3" />
+      </g>
     </>
   ),
   mouse: (

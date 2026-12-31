@@ -236,10 +236,10 @@
 .key {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 52px;
+  width: 30px;
+  height: 30px;
   font-family: var(--font-pixel);
-  font-size: 1rem;
+  font-size: 0.7rem;
   font-weight: 700;
   background: var(--color-paper-3);
   border: 2px solid var(--color-rule);
@@ -248,9 +248,21 @@
     translate 100ms var(--ease-pop),
     background-color 80ms linear;
 }
+@media (min-width: 768px) {
+  .key {
+    width: 56px;
+    height: 52px;
+    font-size: 1rem;
+  }
+}
 .key--wide {
   width: auto;
-  padding-inline: 22px;
+  padding-inline: 8px;
+}
+@media (min-width: 768px) {
+  .key--wide {
+    padding-inline: 22px;
+  }
 }
 }
 

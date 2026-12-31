@@ -1,4 +1,5 @@
-import { motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
 import { MISSION_ORDER, MISSIONS } from '../data'
 import { Confetti } from '../components/Confetti'
 import { Mascot } from '../components/Mascot'
@@ -6,12 +7,38 @@ import { useGame } from '../state'
 
 export function Finish() {
   const { state, totalStars, go, resetProgress } = useGame()
+  const starRef = useRef<HTMLParagraphElement>(null)
+
+  // GSAP: bintang beranimasi "menghitung" dari 0 ke total, lalu memantik.
+  useEffect(() => {
+    const el = starRef.current
+    if (!el) return
+    const counter = { value: 0 }
+    const tween = gsap.to(counter, {
+      value: totalStars,
+      duration: 1.2,
+      ease: 'power2.out',
+      onUpdate: () => {
+        el.textContent = `★ ${Math.round(counter.value)}/15`
+      },
+      onComplete: () => {
+        gsap.fromTo(
+          el,
+          { scale: 1 },
+          { scale: 1.12, duration: 0.18, yoyo: true, repeat: 3, ease: 'sine.inOut' },
+        )
+      },
+    })
+    return () => {
+      tween.kill()
+    }
+  }, [totalStars])
 
   return (
     <section className="mx-auto w-full max-w-4xl px-4 pb-12 pt-8 text-center md:px-8">
       <Confetti key="finish" burstKey={2} />
       <div className="mb-2 flex justify-center">
-        <Mascot size={150} />
+        <Mascot size={150} variant="cheer" />
       </div>
       <p className="mb-2 font-pixel text-sm font-bold text-accent-2">
         SEMUA MISI SELESAI
@@ -21,14 +48,12 @@ export function Finish() {
         Kalian sudah menuntaskan semua misi. Simpan kartu ucapan sebagai kenang-kenangan.
       </p>
 
-      <motion.p
-        initial={{ scale: 0.6, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 16 }}
-        className="mb-8 font-pixel text-5xl font-bold text-accent-2 md:text-7xl"
+      <p
+        ref={starRef}
+        className="mb-8 font-body text-5xl font-black text-accent-2 md:text-7xl"
       >
         ★ {totalStars}/15
-      </motion.p>
+      </p>
 
       <ul className="mx-auto mb-8 grid max-w-xl gap-2 text-left">
         {MISSION_ORDER.map((id) => (

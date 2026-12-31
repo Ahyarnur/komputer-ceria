@@ -7,11 +7,11 @@ import { sfx } from '../sfx'
 type Op = '+' | '-' | '×'
 type Question = { a: number; b: number; op: Op; answer: number; options: number[] }
 
-// Simbol yang lebih tebal & jelas untuk anak kelas 3.
+// Simbol operator memakai glyph yang jelas di font Chivo.
 const OP_GLYPH: Record<Op, string> = {
   '+': '+',
   '-': '−',
-  '×': '✕',
+  '×': '×',
 }
 const OP_LABEL: Record<Op, string> = {
   '+': 'ditambah',
@@ -123,7 +123,7 @@ export function Mission5Math() {
         <h2 className="font-body text-xl font-black md:text-2xl">
           Pilih jawaban yang benar
         </h2>
-        <span className="font-pixel text-lg font-bold">BENAR: {score}</span>
+        <span className="font-body text-lg font-black">BENAR: {score}</span>
       </div>
 
       {done ? (
@@ -157,23 +157,23 @@ export function Mission5Math() {
                 className="flex items-center justify-center gap-4 md:gap-6"
                 role="img"
                 aria-label={`${q.a} ${OP_LABEL[q.op]} ${q.b}`}>
-                <span className="font-pixel text-5xl font-bold text-ink md:text-7xl">
+                <span className="font-body text-5xl font-black text-ink md:text-7xl">
                   {q.a}
                 </span>
                 <motion.span
-                  className="grid h-16 w-16 place-items-center rounded-xl border-4 border-ink bg-accent font-pixel text-4xl font-bold text-accent-ink shadow-[4px_4px_0_var(--color-accent-2)] md:h-24 md:w-24 md:rounded-2xl md:text-6xl"
-                  animate={{ rotate: [0, -6, 6, 0], scale: [1, 1.08, 1] }}
+                  className="font-body text-5xl font-black text-accent md:text-7xl"
+                  animate={{ rotate: [0, -6, 6, 0], scale: [1, 1.06, 1] }}
                   transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
                   aria-hidden="true"
                 >
                   {OP_GLYPH[q.op]}
                 </motion.span>
-                <span className="font-pixel text-5xl font-bold text-ink md:text-7xl">
+                <span className="font-body text-5xl font-black text-ink md:text-7xl">
                   {q.b}
                 </span>
               </motion.div>
             </AnimatePresence>
-            <p className="font-pixel text-3xl font-bold text-muted md:text-4xl">= ?</p>
+            <p className="font-body text-3xl font-black text-muted md:text-4xl">= ?</p>
 
             <div className="grid w-full max-w-2xl grid-cols-2 gap-4 md:grid-cols-4">
               {q.options.map((opt) => {
@@ -194,7 +194,7 @@ export function Mission5Math() {
                     }
                     transition={{ duration: 0.3 }}
                     onClick={() => choose(opt)}
-                    className={`h-24 border-2 font-pixel text-2xl font-bold shadow-[6px_6px_0_var(--color-rule)] transition-colors md:text-3xl ${
+                    className={`h-24 border-2 font-body text-3xl font-black shadow-[6px_6px_0_var(--color-rule)] transition-colors md:text-4xl ${
                       isPicked
                         ? 'border-ink bg-accent-2 text-accent-ink shadow-[6px_6px_0_var(--color-accent)]'
                         : isWrong
