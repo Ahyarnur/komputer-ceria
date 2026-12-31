@@ -1,28 +1,36 @@
-// Efek suara asli (MP3) diunduh dari myinstants.com dan di-bundle lokal,
-// jadi aplikasi tetap bekerja offline tanpa internet.
+// Efek suara lokal agar tetap berfungsi offline. Semua audio dipanaskan saat
+// interaksi pertama; browser biasanya menolak pemutaran sebelum gesture pengguna.
 import clickUrl from './sounds/click.mp3'
 import correctUrl from './sounds/correct.mp3'
 import wrongUrl from './sounds/wrong.mp3'
 import popUrl from './sounds/pop.mp3'
 import winUrl from './sounds/win.mp3'
+import backgroundUrl from './sounds/background.mp3'
 
 let enabled = true
+let unlocked = false
+let musicStarted = false
+let background: HTMLAudioElement | null = null
 
-export function setSoundEnabled(value: boolean) {
-  enabled = value
-}
-
-// Pool kecil instance Audio per suara, agar efek yang diputar cepat
-// berturutan (mis. membalon 10 balon) tidak saling memotong.
+const urls = [clickUrl, correctUrl, wrongUrl, popUrl, winUrl]
 const pools = new Map<string, HTMLAudioElement[]>()
 
 function makePool(url: string, size: number, volume: number): HTMLAudioElement[] {
   return Array.from({ length: size }, () => {
-    const a = new Audio(url)
-    a.volume = volume
-    a.preload = 'auto'
-    return a
+    const audio = new Audio()
+    audio.src = url
+    audio.volume = volume
+    audio.preload = 'auto'
+    audio.load()
+    return audio
   })
+}
+
+function warmSounds() {
+  if (typeof window === 'undefined') return
+  for (const url of urls) {
+    if (!pools.has(url)) pools.set(url, makePool(url, url === popUrl ? 6 : 3, 0.8))
+  }
 }
 
 function play(url: string, volume = 0.9, poolSize = 3) {
@@ -30,14 +38,74 @@ function play(url: string, volume = 0.9, poolSize = 3) {
   try {
     if (!pools.has(url)) pools.set(url, makePool(url, poolSize, volume))
     const pool = pools.get(url)!
-    const audio = pool.find((a) => a.ended || a.paused) ?? pool[0]
+    const audio = pool.find((item) => item.ended || item.paused) ?? pool[0]
     audio.volume = volume
     audio.currentTime = 0
     void audio.play().catch(() => {
-      /* autoplay bisa diblokir browser; abaikan */
+      // AudioContext dan elemen audio diaktifkan kembali saat gesture berikutnya.
+      unlocked = false
     })
   } catch {
-    /* audio adalah fitur pelengkap, bukan inti */
+    // Audio adalah pelengkap; kegagalan tidak boleh menghentikan permainan.
+  }
+}
+
+// Backsound lofi kalem, berlisensi CC0 (public domain, tanpa atribusi wajib).
+// File: "Lofi Hip Hop Loop" (OpenGameArt), dikonversi ke MP3 dan di-bundle lokal,
+// jadi tetap berfungsi offline. Diputar berulang dengan volume lembut.
+function getBackground(): HTMLAudioElement {
+  if (!background) {
+    background = new Audio()
+    background.src = backgroundUrl
+    background.loop = true
+    background.volume = 0.3
+    background.preload = 'auto'
+    background.load()
+  }
+  return background
+}
+
+function startMusic() {
+  if (!enabled || !unlocked || musicStarted || typeof window === 'undefined') return
+  try {
+    const audio = getBackground()
+    void audio.play().catch(() => {
+      // Autoplay kadang ditolak; kembali aktif saat gesture berikutnya.
+      unlocked = false
+    })
+    musicStarted = true
+  } catch {
+    musicStarted = false
+  }
+}
+
+function stopMusic() {
+  if (background) background.pause()
+  musicStarted = false
+}
+
+// Daftarkan unlock global sekali; browser memerlukan gesture untuk audio.
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    warmSounds()
+    unlocked = true
+    if (enabled) startMusic()
+    window.removeEventListener('pointerdown', unlock)
+    window.removeEventListener('keydown', unlock)
+  }
+  window.addEventListener('pointerdown', unlock, { passive: true })
+  window.addEventListener('keydown', unlock)
+}
+
+export function setSoundEnabled(value: boolean) {
+  enabled = value
+  if (value) {
+    warmSounds()
+    if (unlocked) startMusic()
+  } else {
+    stopMusic()
+    if (background) background.pause()
+    for (const pool of pools.values()) pool.forEach((audio) => audio.pause())
   }
 }
 
