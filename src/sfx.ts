@@ -10,6 +10,7 @@ import backgroundUrl from './sounds/background.mp3'
 let enabled = true
 let unlocked = false
 let musicStarted = false
+let musicStarting = false
 let background: HTMLAudioElement | null = null
 
 const urls = [clickUrl, correctUrl, wrongUrl, popUrl, winUrl]
@@ -66,22 +67,29 @@ function getBackground(): HTMLAudioElement {
 }
 
 function startMusic() {
-  if (!enabled || !unlocked || musicStarted || typeof window === 'undefined') return
+  if (!enabled || !unlocked || musicStarted || musicStarting || typeof window === 'undefined') return
   try {
     const audio = getBackground()
-    void audio.play().catch(() => {
-      // Autoplay kadang ditolak; kembali aktif saat gesture berikutnya.
+    musicStarting = true
+    void audio.play().then(() => {
+      musicStarted = true
+      musicStarting = false
+    }).catch(() => {
+      // Coba lagi pada gesture berikutnya; jangan menandai audio sebagai aktif.
+      musicStarted = false
+      musicStarting = false
       unlocked = false
     })
-    musicStarted = true
   } catch {
     musicStarted = false
+    musicStarting = false
   }
 }
 
 function stopMusic() {
   if (background) background.pause()
   musicStarted = false
+  musicStarting = false
 }
 
 // Daftarkan unlock global sekali; browser memerlukan gesture untuk audio.
@@ -90,8 +98,6 @@ if (typeof window !== 'undefined') {
     warmSounds()
     unlocked = true
     if (enabled) startMusic()
-    window.removeEventListener('pointerdown', unlock)
-    window.removeEventListener('keydown', unlock)
   }
   window.addEventListener('pointerdown', unlock, { passive: true })
   window.addEventListener('keydown', unlock)
